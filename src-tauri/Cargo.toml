@@ -1,7 +1,7 @@
 [package]
-name = "qr-reader"
-version = "0.1.0"
-description = "QR code reader"
+name = "qr-luger"
+version = "1.0.0"
+description = "QR Lugeja"
 edition = "2021"
 
 [lib]

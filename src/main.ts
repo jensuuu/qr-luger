@@ -20,14 +20,14 @@ app.innerHTML = `
     <span class="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-sky-500 text-slate-900">
       ${ico('<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>', "h-4 w-4")}
     </span>
-    <h1 class="text-lg font-semibold tracking-tight">QR Reader</h1>
+    <h1 class="text-lg font-semibold tracking-tight">QR Luger - App</h1>
   </header>
 
   <section class="hide-when-scanning viewfinder glass">
     <video id="cam" playsinline muted class="hidden h-full w-full object-cover"></video>
     <div class="idle">
       ${ico('<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>', "h-14 w-14 opacity-70")}
-      <span>Ready to scan</span>
+      <span>Valmis Tuvastama</span>
     </div>
     <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
   </section>
@@ -37,7 +37,7 @@ app.innerHTML = `
     <p id="result" class="break-all text-[15px] leading-relaxed text-white/90"></p>
     <div class="flex flex-wrap items-center gap-2">
       <button id="copy" class="btn chip">Copy</button>
-      <button id="open" class="btn chip hidden !bg-sky-500/70">Open link</button>
+      <button id="open" class="btn chip hidden !bg-sky-500/70">AVA LINK</button>
     </div>
     <div class="flex items-center gap-2">
       <select id="fmt" class="btn chip appearance-none !pr-4">
@@ -45,16 +45,16 @@ app.innerHTML = `
         <option value="json">JSON</option>
         <option value="csv">CSV</option>
       </select>
-      <button id="save" class="btn btn-primary chip">Save to file</button>
+      <button id="save" class="btn btn-primary chip">Salvesta Failina</button>
     </div>
   </section>
 
   <section class="hide-when-scanning glass rounded-3xl p-4">
     <div class="mb-2 flex items-center justify-between px-1">
-      <h2 class="text-xs font-semibold uppercase tracking-widest text-white/50">History</h2>
+      <h2 class="text-xs font-semibold uppercase tracking-widest text-white/50">Ajalugu</h2>
       <div class="flex gap-4">
-        <button id="exportAll" class="text-xs text-white/60 hover:text-white">Export all</button>
-        <button id="clear" class="text-xs text-white/60 hover:text-white">Clear</button>
+        <button id="exportAll" class="text-xs text-white/60 hover:text-white">Exporti kõik</button>
+        <button id="clear" class="text-xs text-white/60 hover:text-white">Puhasta</button>
       </div>
     </div>
     <ul id="history" class="space-y-2"></ul>
@@ -65,21 +65,21 @@ app.innerHTML = `
 
 <div class="scan-frame" aria-hidden="true">
   <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
-  <p class="scan-hint glass">Point the camera at a QR code</p>
+  <p class="scan-hint glass">Suuna kaamera QR koodi suunas.</p>
 </div>
 
 <nav class="dock glass">
   <button id="scan" class="btn btn-primary hide-when-scanning">
     ${ico('<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>')}
-    Scan
+    Skäneeri
   </button>
   <button id="stop" class="btn btn-danger hidden">
     ${ico('<path d="M18 6 6 18M6 6l12 12"/>')}
-    Cancel
+    Loobu
   </button>
   <label id="fileLabel" class="btn hide-when-scanning cursor-pointer">
     ${ico('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>')}
-    Image
+    Pilt
     <input id="file" type="file" accept="image/*" class="hidden" />
   </label>
 </nav>
@@ -158,7 +158,7 @@ async function scanMobile() {
   const scanner = await import("@tauri-apps/plugin-barcode-scanner");
   let perm = await scanner.checkPermissions();
   if (perm !== "granted") perm = await scanner.requestPermissions();
-  if (perm !== "granted") throw new Error("Camera permission denied");
+  if (perm !== "granted") throw new Error("Kaamera luba tagasilükatud!");
 
   document.documentElement.classList.add("scanning");
   stopBtn.classList.remove("hidden");
@@ -224,7 +224,7 @@ async function scanImageFile(file: File) {
   ctx.drawImage(bmp, 0, 0);
   const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const code = jsQR(img.data, img.width, img.height);
-  if (!code) throw new Error("No QR code found in the image");
+  if (!code) throw new Error("QR Koodi ei leitud pildist!");
   showResult(code.data);
 }
 

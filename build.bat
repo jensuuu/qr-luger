@@ -51,7 +51,7 @@ echo.
 echo [OK] Build finished. Output:
 echo     src-tauri\target\release\bundle\nsis\   - setup .exe
 echo     src-tauri\target\release\bundle\msi\    - .msi
-echo     src-tauri\target\release\qr-reader.exe  - portable exe
+echo     src-tauri\target\release\qr-luger.exe  - portable exe
 if exist "src-tauri\target\release\bundle" explorer "src-tauri\target\release\bundle"
 goto :end
 
@@ -82,9 +82,11 @@ call :ensure_android
 if errorlevel 1 goto :fail
 call :prep
 if errorlevel 1 goto :fail
-if exist "src-tauri\gen\android" goto :android_build
+if exist "src-tauri\gen\android\gradlew.bat" goto :android_build
 echo [*] Adding Rust Android targets and initialising the Android project...
 call rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+if errorlevel 1 goto :fail
+if exist "src-tauri\gen\android" rmdir /s /q "src-tauri\gen\android"
 call yarn tauri android init
 if errorlevel 1 goto :fail
 
@@ -118,24 +120,24 @@ if not defined BT goto :no_buildtools
 set "KEYTOOL=keytool"
 if exist "%JAVA_HOME%\bin\keytool.exe" set "KEYTOOL=%JAVA_HOME%\bin\keytool.exe"
 
-if exist "qr-reader.jks" goto :have_key
+if exist "qr-luger.jks" goto :have_key
 echo.
-echo [*] No keystore found. Creating qr-reader.jks
+echo [*] No keystore found. Creating qr-luger.jks
 echo     You will be asked for a password and your details.
-echo     KEEP qr-reader.jks AND ITS PASSWORD SAFE. Every future update must use the same key.
-"%KEYTOOL%" -genkeypair -v -keystore qr-reader.jks -alias qrreader -keyalg RSA -keysize 2048 -validity 10000
+echo     KEEP qr-luger.jks AND ITS PASSWORD SAFE. Every future update must use the same key.
+"%KEYTOOL%" -genkeypair -v -keystore qr-luger.jks -alias qrreader -keyalg RSA -keysize 2048 -validity 10000
 if errorlevel 1 goto :fail
 
 :have_key
-set "ALIGNED=%TEMP%\qr-reader-aligned.apk"
-set "OUT=%~dp0QR-Reader-release.apk"
+set "ALIGNED=%TEMP%\qr-luger-aligned.apk"
+set "OUT=%~dp0QR-Luger-release.apk"
 if exist "%ALIGNED%" del "%ALIGNED%"
 if exist "%OUT%" del "%OUT%"
 "%BT%\zipalign.exe" -p -f 4 "%UNSIGNED%" "%ALIGNED%"
 if errorlevel 1 goto :fail
 echo.
 echo [*] Signing APK - enter the keystore password when asked...
-call "%BT%\apksigner.bat" sign --ks "qr-reader.jks" --ks-key-alias qrreader --out "%OUT%" "%ALIGNED%"
+call "%BT%\apksigner.bat" sign --ks "qr-luger.jks" --ks-key-alias qrreader --out "%OUT%" "%ALIGNED%"
 if errorlevel 1 goto :fail
 call "%BT%\apksigner.bat" verify "%OUT%"
 if errorlevel 1 goto :fail
@@ -218,9 +220,11 @@ echo     Accept the administrator prompt if Windows shows one.
 winget install -e --id Microsoft.VisualStudio.2022.BuildTools --accept-source-agreements --accept-package-agreements --override "--wait --passive --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
 
 :eb_rust
-where cargo >nul 2>nul
+rem Tauri needs rustup itself (not just cargo) to add the Android targets
+set "RUSTUP_INIT_SKIP_PATH_CHECK=yes"
+where rustup >nul 2>nul
 if not errorlevel 1 exit /b 0
-call :ask_install "Rust"
+call :ask_install "Rustup (Rust toolchain manager)"
 if errorlevel 1 exit /b 1
 echo [*] Downloading rustup...
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$ProgressPreference='SilentlyContinue'; Invoke-WebRequest -Uri 'https://win.rustup.rs/x86_64' -OutFile '%TEMP%\rustup-init.exe'"
@@ -229,7 +233,7 @@ echo [*] Installing Rust...
 "%TEMP%\rustup-init.exe" -y --default-toolchain stable
 if errorlevel 1 exit /b 1
 set "PATH=%USERPROFILE%\.cargo\bin;%PATH%"
-where cargo >nul 2>nul
+where rustup >nul 2>nul
 if errorlevel 1 goto :eb_restart
 exit /b 0
 

@@ -14,5 +14,5 @@ pub fn run() {
 
     builder
         .run(tauri::generate_context!())
-        .expect("error while running QR Reader");
+        .expect("Viga QR koodi lugemisel.");
 }
